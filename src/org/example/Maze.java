@@ -1,20 +1,38 @@
 package org.example;
 
 public class Maze {
-    private int playerRow;
-    private int playerCol;
-    boolean gameOver = false;
-    private char[][] grid = {
-            {'#', '#', '#', '#', '#', '#', '#'},
-            {'#', 'P', ' ', ' ', '#', ' ', '#'},
-            {'#', '#', '#', ' ', '#', ' ', '#'},
-            {'#', ' ', ' ', ' ', ' ', ' ', '#'},
-            {'#', ' ', '#', '#', '#', 'E', '#'},
-            {'#', '#', '#', '#', '#', '#', '#'}
-    };
-public Maze(){    //constructor
-    findPlayer();
-}
+
+    private char[][] grid;      // This declares a variable, but it does not create a Player object yet.
+                                // Maze owns the grid, but Player will use it temporarily
+    private Player player;
+        // “I have a box named player, and it can hold a Player, but right now it’s empty (null).”
+    private boolean gameOver;
+        // Tracks if the game is over
+
+    public Maze() {
+        // 1️⃣ Initialize the grid first, because Player needs it to find itself
+        grid = new char[][]{
+                {'#','#','#','#','#','#','#'},
+                {'#','P',' ',' ','#',' ','#'},
+                {'#','#','#',' ','#',' ','#'},
+                {'#',' ',' ',' ',' ',' ','#'},
+                {'#',' ','#','#','#','E','#'},
+                {'#','#','#','#','#','#','#'}
+        };
+
+        // 2️⃣ This creates the actual Player object in memory.
+        //It’s like: “Now fill the box with a real Player.”
+        //After this line, you have an actual Player object with its own fields (playerRow, playerCol), ready to be used.
+        player = new Player();
+
+        // 3️⃣ Let Player locate itself in the grid
+        //    Player needs grid to initialize its playerRow and playerCol
+        player.findPlayer(grid);
+
+        // 4️⃣ Initialize gameOver here (optional: could be inline)
+        //    Keeping initialization in constructor keeps everything together and predictable
+        gameOver = false;
+    }
     public void printMaze() {
         for (int row = 0; row < grid.length; row++) {
             for (int col = 0; col < grid[row].length; col++) {
@@ -24,51 +42,38 @@ public Maze(){    //constructor
         }
     }
 
-    private void findPlayer() {
-        for (int row = 0; row < grid.length; row++) {
-            for (int col = 0; col < grid[row].length; col++) {
-                if (grid[row][col]=='P') {
-                    playerRow = row;
-                    playerCol = col;
-                    return;
-                }
+    public void movePlayer(Direction direction) {
+        // 1️⃣ Ask Player where it would move
+        int newRow = player.getNextRow(direction);
+        int newCol = player.getNextCol(direction);
 
-            }
-        }
-    }
-    public void movePlayer(Direction dir) {
-    int newRow = playerRow;
-    int newCol = playerCol;
+        // Check if this move is valid in the maze
 
-        switch (dir) {
-            case UP -> newRow--;
-            case DOWN -> newRow++;
-            case LEFT -> newCol--;
-            case RIGHT -> newCol++;
-        }
         if (!isMoveValid(newRow, newCol)) {
-            System.out.println("You can't move there!");
-            return;
+            System.out.println("Invalid move!");
+            return; // stop the method, player cannot move
         }
+        // 6️⃣ : check if player reached exit before updating the grid
         if (grid[newRow][newCol] == 'E') {
-            System.out.println("Congratulations! You reached the exit!");
             gameOver = true;
-            return; // this return is what stopped the problem of code not ending after reaching E because
-                    // replaced the E with P before the check
+            System.out.println("You won!");
         }
-        grid[playerRow][playerCol] = ' ';
-        grid[newRow][newCol] = 'P';
-        playerRow = newRow;
-        playerCol = newCol;
+        // 3️⃣ Update the grid: remove old position
+        grid[player.getRow()][player.getCol()] = ' ';
+
+        // 4️⃣ Tell player to update its coordinates
+        player.setPosition(newRow, newCol);
+
+        // 5️⃣ Update the grid: mark new position
+        grid[player.getRow()][player.getCol()] = 'P';
 
         printMaze();
-}
+    }
     private boolean isMoveValid(int row, int col) {
         // Check boundaries
         if (row < 0 || row >= grid.length || col < 0 || col >= grid[row].length) {
             return false;
         }
-
         // Check wall
         if (grid[row][col] == '#') {
             return false;

@@ -33,7 +33,7 @@ public class Main {
                 default -> {
                     System.out.println("Invalid input! Use W/A/S/D.");
                     continue;
-                }
+                 }
             }
             maze.movePlayer(dir);
             //Now we are guaranteed:
